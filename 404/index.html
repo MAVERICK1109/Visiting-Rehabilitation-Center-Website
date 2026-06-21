@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 Time Travel</title>
+    <!-- Tailwind CSS (현대적인 스타일링을 위해) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 웹 폰트 -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           [1990년대 레트로 스타일 (기본 HTML 감성)]
+           ========================================= */
+        body.retro-mode {
+            background-color: #000000;
+            background-image: radial-gradient(#ffffff 1px, transparent 1px);
+            background-size: 50px 50px; /* 조악한 별 배경 흉내 */
+            color: #00FF00; /* 형광 연두색 텍스트 */
+            font-family: "굴림", "Gulim", "Comic Sans MS", sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .retro-container {
+            border: 8px outset #808080;
+            background-color: #000080; /* 진한 파란색 배경 */
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 10px 10px 0px #FF00FF; /* 마젠타색 촌스러운 그림자 */
+        }
+
+        .retro-title {
+            color: #FFFF00; /* 노란색 */
+            font-size: 3em;
+            text-shadow: 2px 2px #FF0000; /* 빨간색 그림자 */
+            margin-bottom: 0;
+        }
+
+        .blink-text {
+            animation: blinker 0.6s linear infinite;
+            color: #FF00FF;
+            font-weight: bold;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        .spin-emoji {
+            display: inline-block;
+            font-size: 3rem;
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 90년대 버튼 스타일 */
+        .retro-btn {
+            display: inline-block;
+            background-color: #c0c0c0;
+            border: 4px outset #ffffff;
+            color: #000000;
+            padding: 10px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .retro-btn:active {
+            border-style: inset;
+            background-color: #a0a0a0;
+        }
+
+        .visitor-counter {
+            font-family: monospace;
+            background: black;
+            color: red;
+            border: 2px inset gray;
+            padding: 2px 10px;
+            letter-spacing: 5px;
+            font-size: 1.2rem;
+        }
+
+        /* =========================================
+           [2026년 모던/다이나믹 스타일 (글래스모피즘 등)]
+           ========================================= */
+        body.modern-mode {
+            background-color: #020617; /* Slate 950 */
+            color: #f8fafc;
+            font-family: 'Noto Sans KR', sans-serif;
+            margin: 0;
+            overflow: hidden; /* 마우스 효과를 위해 스크롤 방지 */
+            transition: background-color 1s ease;
+        }
+
+        /* 마우스 따라다니는 빛 효과 */
+        .glow-cursor {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            transition: top 0.1s ease-out, left 0.1s ease-out;
+        }
+
+        /* 모던 UI 트랜지션 애니메이션 */
+        .modern-reveal {
+            animation: revealUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(50px) scale(0.95);
+        }
+
+        @keyframes revealUp {
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* =========================================
+           [화면 전환 (타임 트래블) 효과]
+           ========================================= */
+        #warp-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+        .warp-animation {
+            display: block !important;
+            animation: flashBang 1.5s ease-out forwards;
+        }
+
+        @keyframes flashBang {
+            0% { opacity: 0; }
+            10% { opacity: 1; background: #fff; }
+            50% { opacity: 1; background: #fff; }
+            100% { opacity: 0; background: transparent; }
+        }
+    </style>
+</head>
+<body class="retro-mode" id="body">
+
+    <!-- 전환 효과 오버레이 -->
+    <div id="warp-overlay"></div>
+
+    <!-- ==========================================
+         1990년대 레트로 뷰 (초기 화면)
+         ========================================== -->
+    <div id="retro-view">
+        <center>
+            <br><br>
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><text y='80' font-size='80'>⚠️</text></svg>" alt="경고" width="80" height="80">
+            <div class="retro-container">
+                <h1 class="retro-title">404 ERROR</h1>
+                <h2><font color="#00FFFF">Page Not Found !!!</font></h2>
+                <hr width="80%" size="3" color="white">
+                
+                <p>
+                    <span class="blink-text">경고!</span> 요청하신 페이지를 찾을 수 없습니다.<br>
+                    인터넷의 미아(迷兒)가 되셨습니다.
+                </p>
+
+                <!-- 촌스러운 마키 태그 -->
+                <marquee scrollamount="15" width="80%" bgcolor="#000000" style="color:#FFFF00; padding:5px; border:2px solid yellow;">
+                    🚧 홈페이지 공사중입니다 🚧 죄송합니다! 링크를 다시 확인해주세요! 🚧
+                </marquee>
+                
+                <br><br>
+                <div class="spin-emoji">💀</div>
+                <div class="spin-emoji" style="animation-direction: reverse;">💾</div>
+                <br><br>
+
+                <p>당신은 <span class="visitor-counter">001998</span> 번째 방문자입니다.</p>
+
+                <br>
+                <!-- 홈 버튼 -->
+                <a id="btn-home" class="retro-btn" href="#">[홈] 으로 돌아가기</a>
+                <br><br>
+                <font size="2" color="gray">Best viewed in Netscape Navigator 3.0</font>
+            </div>
+        </center>
+    </div>
+
+    <!-- ==========================================
+         2026년 모던 뷰 (숨겨져 있음)
+         ========================================== -->
+    <div id="modern-view" class="hidden min-h-screen relative flex items-center justify-center p-6">
+        
+        <!-- 마우스 반응형 빛 효과 -->
+        <div id="cursor-glow" class="glow-cursor"></div>
+
+        <!-- 2026 감성 글래스모피즘 컨테이너 -->
+        <main class="relative z-10 w-full max-w-4xl modern-reveal">
+            <!-- 장식용 배경 블러 효과 요소 -->
+            <div class="absolute top-0 -left-4 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+            <div class="absolute top-0 -right-4 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+
+            <div class="relative bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[2rem] p-10 md:p-16 shadow-2xl flex flex-col items-center text-center overflow-hidden">
+                
+                <!-- 상단 뱃지 -->
+                <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 backdrop-blur-md">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                    <span class="text-sm font-medium text-slate-300">System Online : 2026</span>
+                </div>
+
+                <!-- 메인 타이포그래피 -->
+                <h1 class="text-6xl md:text-8xl font-black tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-br from-indigo-300 via-white to-purple-400">
+                    Welcome Home.
+                </h1>
+                
+                <p class="text-lg md:text-xl text-slate-400 font-light max-w-2xl leading-relaxed mb-12">
+                    더 이상 과거의 오류에 머물지 마세요.<br>
+                    최신 웹 기술이 적용된 완벽하고 아름다운 공간으로 성공적으로 복귀하셨습니다.
+                </p>
+
+                <!-- 2026년식 모던 버튼 -->
+                <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+                    <button class="group relative px-8 py-4 bg-white text-slate-900 font-bold rounded-2xl overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]">
+                        <span class="relative z-10 flex items-center justify-center">
+                            대시보드 열기
+                            <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                        </span>
+                    </button>
+                    <button class="px-8 py-4 bg-white/5 text-white font-medium rounded-2xl border border-white/10 hover:bg-white/10 transition-all backdrop-blur-sm">
+                        설정 살펴보기
+                    </button>
+                </div>
+
+                <!-- 하단 정보 -->
+                <div class="mt-16 pt-8 border-t border-white/10 w-full flex justify-between text-xs text-slate-500 font-mono">
+                    <span>LATENCY: 12ms</span>
+                    <span>VIBE-UI v4.0</span>
+                    <span>ENCRYPTED SECURE CONNECTION</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnHome = document.getElementById('btn-home');
+            const retroView = document.getElementById('retro-view');
+            const modernView = document.getElementById('modern-view');
+            const body = document.getElementById('body');
+            const warpOverlay = document.getElementById('warp-overlay');
+            const cursorGlow = document.getElementById('cursor-glow');
+
+            // [홈] 버튼 클릭 시 타임 트래블 효과 트리거
+            btnHome.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                // 1. 번쩍이는 화이트 플래시 효과 시작
+                warpOverlay.classList.add('warp-animation');
+
+                // 2. 화면이 하얗게 된 타이밍(약 300ms 후)에 DOM 교체
+                setTimeout(() => {
+                    // 레트로 모드 끄기
+                    body.classList.remove('retro-mode');
+                    retroView.style.display = 'none';
+
+                    // 모던 모드 켜기 (Tailwind 클래스 적용)
+                    body.classList.add('modern-mode');
+                    modernView.classList.remove('hidden');
+                    modernView.classList.add('flex'); // Tailwind flex 레이아웃 활성화
+                }, 400);
+
+                // 애니메이션이 끝나면 오버레이 정리
+                setTimeout(() => {
+                    warpOverlay.classList.remove('warp-animation');
+                }, 1500);
+            });
+
+            // 2026 모드: 마우스 커서를 따라다니는 빛 반사 효과
+            document.addEventListener('mousemove', (e) => {
+                if(body.classList.contains('modern-mode')) {
+                    // requestAnimationFrame을 사용하여 부드럽게 이동
+                    requestAnimationFrame(() => {
+                        cursorGlow.style.left = e.clientX + 'px';
+                        cursorGlow.style.top = e.clientY + 'px';
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

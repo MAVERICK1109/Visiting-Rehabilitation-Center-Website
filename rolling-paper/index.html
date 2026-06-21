@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리의 롤링페이퍼</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="glass-header">
+            <h1>✨ 추억을 남겨주세요</h1>
+            <p>함께한 소중한 시간들, 아래 클릭하여 메시지를 남겨보세요.</p>
+            
+            <div class="controls">
+                <div class="theme-toggles">
+                    <button class="theme-btn active" data-theme="default" title="기본(우주)">🌌</button>
+                    <button class="theme-btn" data-theme="ocean" title="바다">🌊</button>
+                    <button class="theme-btn" data-theme="city" title="도시(네온)">🏙️</button>
+                </div>
+                <div class="view-toggles">
+                    <button id="btn-grid" class="btn-icon active" title="모아보기">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    </button>
+                    <button id="btn-list" class="btn-icon" title="펼쳐보기">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main id="paper-board" class="view-grid">
+            <!-- Messages will be injected here via JS -->
+            <div class="loading-spinner">✨ 메시지를 불러오는 중...</div>
+        </main>
+    </div>
+
+    <!-- Floating Bottom Action Bar -->
+    <div class="bottom-action-bar">
+        <button id="btn-write" class="btn-primary btn-large">✏️ 메시지 남기기</button>
+    </div>
+
+    <!-- Modal for writing a message -->
+    <div id="write-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <button class="close-modal">&times;</button>
+            <h2>📝 새 메시지 작성</h2>
+            <form id="message-form">
+                <div class="form-group">
+                    <label for="author">이름 또는 닉네임</label>
+                    <input type="text" id="author" placeholder="아무개" required maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label for="content">메시지 내용</label>
+                    <textarea id="content" placeholder="따뜻한 한마디를 남겨주세요..." required rows="4"></textarea>
+                </div>
+
+                <div class="emoji-picker">
+                    <p>귀여운 이모지 선택</p>
+                    <div class="emoji-opts">
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="😊" checked><span class="emoji-icon">😊</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="🥰"><span class="emoji-icon">🥰</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="🎉"><span class="emoji-icon">🎉</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="🎂"><span class="emoji-icon">🎂</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="🍀"><span class="emoji-icon">🍀</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="🚀"><span class="emoji-icon">🚀</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="✨"><span class="emoji-icon">✨</span></label>
+                        <label class="emoji-opt"><input type="radio" name="emoji" value="💖"><span class="emoji-icon">💖</span></label>
+                    </div>
+                </div>
+                
+                <div class="color-picker">
+                    <p>테마 색상 선택</p>
+                    <div class="color-options">
+                        <label class="color-opt" style="--opts-color: rgba(255,255,255,0.1)">
+                            <input type="radio" name="color" value="glass" checked>
+                            <span class="color-swatch default"></span>
+                        </label>
+                        <label class="color-opt" style="--opts-color: rgba(255,105,180,0.2)">
+                            <input type="radio" name="color" value="pink">
+                            <span class="color-swatch pink"></span>
+                        </label>
+                        <label class="color-opt" style="--opts-color: rgba(100,149,237,0.2)">
+                            <input type="radio" name="color" value="blue">
+                            <span class="color-swatch blue"></span>
+                        </label>
+                        <label class="color-opt" style="--opts-color: rgba(144,238,144,0.2)">
+                            <input type="radio" name="color" value="green">
+                            <span class="color-swatch green"></span>
+                        </label>
+                        <label class="color-opt" style="--opts-color: rgba(255,215,0,0.2)">
+                            <input type="radio" name="color" value="yellow">
+                            <span class="color-swatch yellow"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">작성 완료 ✨</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for reading a message (Used in Grid View) -->
+    <div id="read-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel" id="read-modal-card" style="box-shadow: 0 0 40px rgba(0,0,0,0.6);">
+            <button class="close-read-modal close-modal">&times;</button>
+            <div class="msg-header" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+                <div class="msg-author-row">
+                    <span class="msg-emoji" id="read-emoji" style="font-size:2rem;"></span>
+                    <span class="msg-author" id="read-author" style="font-size:1.4rem;"></span>
+                </div>
+                <div class="msg-date" id="read-date"></div>
+            </div>
+            <div class="msg-content" id="read-content" style="font-size: 1.2rem; line-height: 1.8;"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 데이터 인사이트 대시보드</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- 이전에 사용하신 엑셀 파싱 라이브러리를 그대로 연결합니다 (오프라인 호환) -->
+    <script src="../excel-organizer/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 좌측 메뉴바: 데이터 입력 및 요약 -->
+        <aside class="sidebar glass-panel">
+            <div class="logo">
+                <span class="logo-icon">✨</span>
+                <h1>Insight AI</h1>
+            </div>
+            
+            <div class="input-section mt-4">
+                <h3 class="panel-title">데이터 불러오기</h3>
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="paste">안전 붙여넣기</button>
+                    <button class="tab-btn" data-tab="upload">파일 업로드</button>
+                </div>
+                
+                <div class="tab-content" id="tab-paste">
+                    <textarea id="pasteInput" class="input-element" placeholder="회사 보안 엑셀표 전체를 드래그하여&#10;Ctrl+C 후 여기에 Ctrl+V 하세요..."></textarea>
+                </div>
+                
+                <div class="tab-content hidden" id="tab-upload">
+                    <label class="file-upload-box input-element">
+                        <input type="file" id="fileInput" accept=".xlsx, .xls, .csv">
+                        <div class="upload-text">
+                            <span class="upload-icon">📁</span>
+                            <p>클릭하여 선택</p>
+                        </div>
+                    </label>
+                </div>
+                
+                <button id="btnAnalyze" class="btn-primary w-100 mt-2">대시보드 생성 및 AI 추론</button>
+            </div>
+
+            <div id="dataSummary" class="mt-4 hidden">
+                <h3 class="panel-title">데이터 기본 정보</h3>
+                <div class="summary-stats">
+                    <div class="stat-box">
+                        <span id="rowCount" class="stat-value">0</span>
+                        <span class="stat-label">분석 대상(건)</span>
+                    </div>
+                    <div class="stat-box">
+                        <span id="colCount" class="stat-value">0</span>
+                        <span class="stat-label">항목 수(열)</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 우측 메인 대시보드 화면 -->
+        <main class="main-content">
+            <header class="topbar">
+                <h2>초정밀 스마트 데이터 솔루션</h2>
+                <div class="user-info">보안 구역 오프라인 구동 중 🟢</div>
+            </header>
+
+            <!-- 데이터 입력 전 환영 화면 -->
+            <div id="welcomeScreen" class="welcome-screen glass-panel">
+                <div class="welcome-icon">🔮</div>
+                <h2>한 눈에 보는 스마트 분석기</h2>
+                <p>단순한 숫자의 나열을 넘어서, 시스템이 스스로 데이터를 뜯어보고<br>사용자가 놓치기 쉬운 숨은 트렌드와 추론 정보를 자동으로 뽑아냅니다.</p>
+                <div class="features">
+                    <span>✔️ 자동 인사이트 리포트</span>
+                    <span>✔️ 다이나믹 비주얼 차트</span>
+                    <span>✔️ 실시간 조합 탐색기</span>
+                </div>
+            </div>
+
+            <!-- 분석 후 대시보드 화면 -->
+            <div id="dashboard" class="dashboard hidden">
+                <!-- 1. AI 기반 숨겨진 인사이트 카드 영역 -->
+                <section class="section">
+                    <h3 class="section-title">💡 시스템 자동 추론 브리핑</h3>
+                    <div class="insights-grid" id="insightsGrid">
+                        <!-- 동적 생성 구간 -->
+                    </div>
+                </section>
+
+                <!-- 2. 심층 탐색기 영역 -->
+                <section class="section mt-4">
+                    <div style="display: flex; justify-content: space-between; align-items:flex-end;">
+                        <h3 class="section-title" style="margin:0;">🔍 심층 탐색기 (직접 만들어보기)</h3>
+                        <span style="color:#94a3b8; font-size:0.9rem;">어떤 조합도 실시간으로 반영됩니다</span>
+                    </div>
+                    <div class="glass-panel explorer-controls mt-2">
+                        <div class="control-group">
+                            <label>X축 (분류 기준)</label>
+                            <select id="dimSelect" class="input-element"></select>
+                        </div>
+                        <div class="control-group">
+                            <label>Y축 (분석 대상 값)</label>
+                            <select id="measureSelect" class="input-element"></select>
+                        </div>
+                        <div class="control-group">
+                            <label>계산 및 분석 방식</label>
+                            <select id="aggSelect" class="input-element">
+                                <option value="sum">합계 누적치</option>
+                                <option value="avg">평균값 계산</option>
+                                <option value="count">데이터 건수</option>
+                            </select>
+                            <button id="btnExportExcel" class="btn-primary w-100 mt-2" style="padding: 0.8rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">엑셀 다운로드</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 3. 시각화 그래프 영역 -->
+                    <div class="chart-container glass-panel mt-3">
+                        <div class="chart-header">
+                            <h4 id="chartTitle">선택 분석 차트</h4>
+                        </div>
+                        <div class="bar-chart-wrapper" id="barChartWrapper">
+                            <!-- 순수 CSS 다이나믹 바 차트 렌더링 구간 -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    
+    <div id="toast" class="toast">
+        <div class="toast-body">데이터 추론 및 차트 렌더링 완료!</div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

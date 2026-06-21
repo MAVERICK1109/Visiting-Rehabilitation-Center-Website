@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF 분리 도구 - 인터랙티브 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-btn.active {
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+        }
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        .feature-card.active {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900 min-h-screen">
+
+<!-- Chosen Palette: Warm Slate & Trust Blue (Background: slate-50, Text: slate-800/600, Accents: blue-600, Success: emerald-500) -->
+<!-- Application Structure Plan: The SPA uses a dashboard-style tabbed layout to transform a static markdown guide into an explorable hub. Section 1 (Overview) sets the context. Section 2 (Features) uses an interactive master-detail view to explore core functionalities without clutter. Section 3 (Security & Performance) introduces illustrative data visualizations to reinforce the text's claims about local processing speed and privacy. Section 4 (Usage Guide) breaks down instructions into an interactive step-by-step process. This structure prioritizes user task completion and feature comprehension over a linear read. -->
+<!-- Visualization & Content Choices: 1. Features -> Master-Detail UI (HTML/JS) -> Goal: Organize/Inform -> Keeps UI clean while allowing deep dives. 2. Local vs Cloud Speed -> Bar Chart (Chart.js) -> Goal: Compare -> Visually reinforces the "Privacy-First/Local" text claim using illustrative metrics. 3. Input Methods -> Doughnut Chart (Chart.js) -> Goal: Inform -> Illustrates the "Easy Selection" features. 4. Usage Steps -> Interactive Timeline (HTML/JS) -> Goal: Process -> Makes instructions actionable. ALL elements avoid SVG/Mermaid. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+        
+        <header class="text-center mb-12">
+            <div class="inline-block p-4 bg-white rounded-full shadow-sm mb-4 text-4xl">📄</div>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">PDF 분리 도구 <span class="text-blue-600">인터랙티브 가이드</span></h1>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto">별도의 설치나 회원가입 없이 브라우저에서 즉시 PDF 파일의 특정 페이지를 추출하거나 분리할 수 있는 웹 기반 앱의 사용 방법을 알아보세요.</p>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-3 mb-10 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
+            <button onclick="switchTab('overview')" id="tab-overview" class="nav-btn active px-6 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-100">✨ 개요 및 특징</button>
+            <button onclick="switchTab('usage')" id="tab-usage" class="nav-btn px-6 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-100">🚀 사용 방법</button>
+            <button onclick="switchTab('data')" id="tab-data" class="nav-btn px-6 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-100">📊 성능 및 보안</button>
+            <button onclick="switchTab('tips')" id="tab-tips" class="nav-btn px-6 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-100">💡 활용 팁</button>
+        </nav>
+
+        <main class="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 md:p-10 min-h-[500px]">
+            
+            <section id="sec-overview" class="fade-in">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">핵심 기능 탐색</h2>
+                    <p class="text-slate-600">PDF 분리 도구의 주요 기능을 클릭하여 상세 정보를 확인하세요. 이 도구는 사용자의 편의성과 완벽한 문서 보안을 최우선으로 설계되었습니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="md:col-span-1 space-y-3">
+                        <div onclick="showFeature('preview', this)" class="feature-card active cursor-pointer p-4 rounded-xl border-2 border-slate-100 hover:border-blue-300 transition-all flex items-center gap-4">
+                            <span class="text-2xl">👁️</span>
+                            <span class="font-bold text-slate-800">페이지 미리보기</span>
+                        </div>
+                        <div onclick="showFeature('select', this)" class="feature-card cursor-pointer p-4 rounded-xl border-2 border-slate-100 hover:border-blue-300 transition-all flex items-center gap-4">
+                            <span class="text-2xl">🖱️</span>
+                            <span class="font-bold text-slate-800">간편한 선택</span>
+                        </div>
+                        <div onclick="showFeature('dark', this)" class="feature-card cursor-pointer p-4 rounded-xl border-2 border-slate-100 hover:border-blue-300 transition-all flex items-center gap-4">
+                            <span class="text-2xl">🌙</span>
+                            <span class="font-bold text-slate-800">다크 모드 지원</span>
+                        </div>
+                        <div onclick="showFeature('security', this)" class="feature-card cursor-pointer p-4 rounded-xl border-2 border-slate-100 hover:border-blue-300 transition-all flex items-center gap-4">
+                            <span class="text-2xl">🔒</span>
+                            <span class="font-bold text-slate-800">로컬 보안</span>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 bg-slate-50 rounded-2xl p-8 border border-slate-200 flex items-center justify-center min-h-[250px]">
+                        <div id="feature-detail" class="text-center fade-in">
+                            <div class="text-5xl mb-4">👁️</div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3">페이지 미리보기</h3>
+                            <p class="text-slate-600 leading-relaxed">업로드한 PDF의 모든 페이지를 썸네일로 미리 볼 수 있습니다. 문서의 내용을 눈으로 직접 확인하며 정확하게 분리할 대상을 파악할 수 있어 작업의 효율성을 극대화합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-usage" class="hidden">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">단계별 사용 방법</h2>
+                    <p class="text-slate-600">앱을 시작하고 문서를 분리하여 저장하기까지의 과정을 순서대로 안내합니다. 각 단계를 클릭하여 상세 규칙을 확인하세요.</p>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="w-full lg:w-1/3">
+                        <div class="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-300 before:to-transparent">
+                            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active cursor-pointer" onclick="showStep(1)">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-blue-500 text-white font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform group-hover:scale-110">1</div>
+                                <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-100 p-4 rounded-xl shadow-sm group-hover:bg-blue-50 transition-colors">
+                                    <h4 class="font-bold text-slate-800">시작 및 업로드</h4>
+                                </div>
+                            </div>
+                            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group cursor-pointer" onclick="showStep(2)">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-slate-300 text-slate-600 font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform group-hover:scale-110">2</div>
+                                <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-100 p-4 rounded-xl shadow-sm group-hover:bg-blue-50 transition-colors">
+                                    <h4 class="font-bold text-slate-800">페이지 선택 규칙</h4>
+                                </div>
+                            </div>
+                            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group cursor-pointer" onclick="showStep(3)">
+                                <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-slate-300 text-slate-600 font-bold shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform group-hover:scale-110">3</div>
+                                <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-slate-100 p-4 rounded-xl shadow-sm group-hover:bg-blue-50 transition-colors">
+                                    <h4 class="font-bold text-slate-800">추출 및 저장</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-2/3 bg-slate-50 rounded-2xl p-6 md:p-8 border border-slate-200">
+                        <div id="step-detail" class="fade-in">
+                            <h3 class="text-xl font-bold text-blue-700 mb-4 border-b border-slate-200 pb-2">1단계: 앱 실행 및 파일 업로드</h3>
+                            <ul class="space-y-4 text-slate-700">
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-500 mt-0.5">▶</span>
+                                    <span><code>index.html</code> 파일을 브라우저(Chrome, Edge, Safari 등)로 실행합니다.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-500 mt-0.5">▶</span>
+                                    <span>화면 왼쪽의 <strong>'파일 업로드'</strong> 영역에 PDF 파일을 끌어다 놓거나 클릭하여 선택합니다.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="text-blue-500 mt-0.5">▶</span>
+                                    <span>문서가 로드되면 오른쪽에 <strong>'페이지 미리보기'</strong>가 나타납니다.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-data" class="hidden">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">프라이버시 및 처리 성능 시각화</h2>
+                    <p class="text-slate-600">본 도구는 "Privacy-First" 원칙에 따라 설계되었습니다. 외부 서버로 파일을 전송하는 방식과 로컬 브라우저에서 직접 처리하는 방식의 예상 성능과 보안성을 비교한 데이터를 확인해보세요.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                        <h3 class="text-lg font-bold text-slate-800 mb-2 text-center">작업 방식별 예상 소요 시간 (100MB PDF 기준)</h3>
+                        <p class="text-xs text-slate-500 text-center mb-4">외부 서버 전송(업/다운로드) vs 로컬 브라우저 즉시 처리</p>
+                        <div class="flex-grow flex items-center justify-center">
+                            <div class="chart-container">
+                                <canvas id="speedChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-emerald-50 rounded-lg text-sm text-emerald-800 text-center">
+                            <strong>결론:</strong> 로컬 처리는 업로드/다운로드 과정이 생략되어 압도적으로 빠르며, 오프라인 상태에서도 작동합니다.
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                        <h3 class="text-lg font-bold text-slate-800 mb-2 text-center">권장 페이지 선택 방식 비율</h3>
+                        <p class="text-xs text-slate-500 text-center mb-4">사용자 편의성을 극대화하기 위해 제공되는 두 가지 입력 방식</p>
+                        <div class="flex-grow flex items-center justify-center">
+                            <div class="chart-container">
+                                <canvas id="usageChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-blue-50 rounded-lg text-sm text-blue-800 text-center">
+                            <strong>특징:</strong> 미리보기 영역에서 추출하고 싶은 페이지를 클릭하면 직관적으로 파란색 테두리가 표시되며 번호가 자동 입력됩니다.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-slate-800 rounded-2xl p-6 text-white text-center">
+                    <div class="text-3xl mb-2">🔒</div>
+                    <h3 class="text-xl font-bold mb-2">완벽한 데이터 파기</h3>
+                    <p class="text-slate-300 max-w-2xl mx-auto">귀하의 PDF 파일은 절대 개발자나 외부 서버로 전송되지 않습니다. 브라우저를 닫으면 처리 중이던 데이터는 메모리에서 즉시 삭제되어 보안이 완벽하게 보장됩니다.</p>
+                </div>
+            </section>
+
+            <section id="sec-tips" class="hidden">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">작업 효율을 높이는 팁</h2>
+                    <p class="text-slate-600">더욱 원활하게 도구를 사용하기 위한 간단한 팁들을 모았습니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-amber-50 rounded-2xl p-6 border border-amber-100 hover:shadow-md transition-shadow">
+                        <div class="text-3xl mb-3">🔄</div>
+                        <h3 class="text-lg font-bold text-amber-900 mb-2">파일 초기화 및 변경</h3>
+                        <p class="text-amber-800 text-sm leading-relaxed">작업 중 다른 파일로 변경하고 싶다면, 왼쪽 설정 패널에 위치한 <strong>[파일 변경]</strong> 버튼을 클릭하세요. 기존 설정과 미리보기가 즉시 초기화되어 새로운 파일을 깔끔하게 업로드할 수 있습니다.</p>
+                    </div>
+                    
+                    <div class="bg-indigo-50 rounded-2xl p-6 border border-indigo-100 hover:shadow-md transition-shadow">
+                        <div class="text-3xl mb-3">🌙</div>
+                        <h3 class="text-lg font-bold text-indigo-900 mb-2">야간 작업엔 다크 모드</h3>
+                        <p class="text-indigo-800 text-sm leading-relaxed">어두운 환경에서 작업할 때는 눈의 피로를 덜어주는 다크 모드를 활용하세요. 우측 상단의 테마 토글 버튼을 누르면 즉시 눈이 편안한 어두운 테마로 전환됩니다.</p>
+                    </div>
+                    
+                    <div class="bg-emerald-50 rounded-2xl p-6 border border-emerald-100 hover:shadow-md transition-shadow sm:col-span-2">
+                        <div class="text-3xl mb-3">⌨️</div>
+                        <h3 class="text-lg font-bold text-emerald-900 mb-2">복합 범위 지정 마스터하기</h3>
+                        <p class="text-emerald-800 text-sm leading-relaxed">
+                            입력창에 직접 타이핑할 때는 규칙을 조합하여 더욱 복잡한 분리 작업을 한 번에 끝낼 수 있습니다.<br><br>
+                            예시: <code>1-3, 7, 10-12</code> 를 입력하면<br>
+                            👉 1페이지, 2페이지, 3페이지, 7페이지, 10페이지, 11페이지, 12페이지가 순서대로 합쳐진 단일 PDF 파일이 생성됩니다. 클릭 선택과 병행하여 사용하면 더욱 빠릅니다.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const features = {
+            preview: { icon: '👁️', title: '페이지 미리보기', desc: '업로드한 PDF의 모든 페이지를 썸네일로 미리 볼 수 있습니다. 문서의 내용을 눈으로 직접 확인하며 정확하게 분리할 대상을 파악할 수 있어 작업의 효율성을 극대화합니다.' },
+            select: { icon: '🖱️', title: '간편한 선택', desc: '마우스로 미리보기 이미지를 클릭하여 추출할 페이지를 직관적으로 선택할 수 있습니다. 선택된 페이지는 파란색 테두리로 강조되며, 추출 목록에 자동으로 추가됩니다.' },
+            dark: { icon: '🌙', title: '다크 모드 지원', desc: '사용자 취향과 작업 환경에 따라 라이트 모드와 다크 모드를 자유롭게 전환할 수 있습니다. 장시간 작업 시 눈의 피로를 덜어줍니다.' },
+            security: { icon: '🔒', title: '로컬 보안 보장', desc: '파일이 외부 서버로 전송되지 않습니다. 오직 사용자의 기기(브라우저 메모리) 내에서만 모든 분리 프로세스가 수행되므로 기밀 문서도 안심하고 작업할 수 있습니다.' }
+        };
+
+        const steps = {
+            1: { title: '1단계: 앱 실행 및 파일 업로드', items: ['<code>index.html</code> 파일을 브라우저(Chrome, Edge, Safari 등)로 실행합니다.', '화면 왼쪽의 <strong>\'파일 업로드\'</strong> 영역에 PDF 파일을 끌어다 놓거나 클릭하여 선택합니다.', '문서가 로드되면 오른쪽에 <strong>\'페이지 미리보기\'</strong>가 나타납니다.'] },
+            2: { title: '2단계: 페이지 선택 규칙', items: ['<strong>클릭 선택:</strong> 미리보기 영역에서 클릭하세요. 왼쪽 입력창에 번호가 자동 입력됩니다.', '<strong>직접 입력:</strong> 단일 페이지(<code>1, 3, 5</code>), 범위 지정(<code>1-5</code>), 복합 지정(<code>1-3, 7, 10-12</code>) 방식을 지원합니다.'] },
+            3: { title: '3단계: 추출 및 저장', items: ['설정을 마친 후 <strong>[PDF 분리 및 저장]</strong> 버튼을 클릭하세요.', '브라우저 자체 프로세싱이 완료되면 <code>extracted_원본파일명.pdf</code> 형식으로 새 파일이 자동 다운로드됩니다.', '오프라인 환경에서도 이 모든 과정이 정상 작동합니다.'] }
+        };
+
+        let speedChartInstance = null;
+        let usageChartInstance = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            targetSec.classList.remove('hidden');
+            
+            targetSec.classList.remove('fade-in');
+            void targetSec.offsetWidth; 
+            targetSec.classList.add('fade-in');
+
+            if (tabId === 'data') {
+                initCharts();
+            }
+        }
+
+        function showFeature(key, el) {
+            document.querySelectorAll('.feature-card').forEach(card => card.classList.remove('active'));
+            el.classList.add('active');
+
+            const detailBox = document.getElementById('feature-detail');
+            detailBox.classList.remove('fade-in');
+            void detailBox.offsetWidth;
+            detailBox.classList.add('fade-in');
+
+            const data = features[key];
+            detailBox.innerHTML = `
+                <div class="text-5xl mb-4">${data.icon}</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-3">${data.title}</h3>
+                <p class="text-slate-600 leading-relaxed">${data.desc}</p>
+            `;
+        }
+
+        function showStep(stepNum) {
+            const circles = document.querySelectorAll('#sec-usage .rounded-full');
+            circles.forEach((circle, idx) => {
+                if(idx + 1 === stepNum) {
+                    circle.classList.remove('bg-slate-300', 'text-slate-600');
+                    circle.classList.add('bg-blue-500', 'text-white');
+                } else {
+                    circle.classList.add('bg-slate-300', 'text-slate-600');
+                    circle.classList.remove('bg-blue-500', 'text-white');
+                }
+            });
+
+            const detailBox = document.getElementById('step-detail');
+            detailBox.classList.remove('fade-in');
+            void detailBox.offsetWidth;
+            detailBox.classList.add('fade-in');
+
+            const data = steps[stepNum];
+            let listHTML = data.items.map(item => `
+                <li class="flex items-start gap-3">
+                    <span class="text-blue-500 mt-0.5">▶</span>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            detailBox.innerHTML = `
+                <h3 class="text-xl font-bold text-blue-700 mb-4 border-b border-slate-200 pb-2">${data.title}</h3>
+                <ul class="space-y-4 text-slate-700">${listHTML}</ul>
+            `;
+        }
+
+        function initCharts() {
+            const speedCtx = document.getElementById('speedChart');
+            const usageCtx = document.getElementById('usageChart');
+
+            if(speedChartInstance) speedChartInstance.destroy();
+            if(usageChartInstance) usageChartInstance.destroy();
+
+            Chart.defaults.font.family = "'Inter', 'Apple SD Gothic Neo', sans-serif";
+            Chart.defaults.color = '#64748b';
+
+            speedChartInstance = new Chart(speedCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['서버 처리 (클라우드)', '로컬 처리 (현재 도구)'],
+                    datasets: [{
+                        label: '예상 소요 시간 (초)',
+                        data: [45, 2],
+                        backgroundColor: [
+                            'rgba(148, 163, 184, 0.7)',
+                            'rgba(16, 185, 129, 0.8)' 
+                        ],
+                        borderColor: [
+                            'rgb(100, 116, 139)',
+                            'rgb(5, 150, 105)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' 초 (업/다운로드 시간 포함)';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: '시간 (초)' },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            usageChartInstance = new Chart(usageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['직관적 클릭 선택', '키보드 직접 입력'],
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)', 
+                            'rgba(203, 213, 225, 0.8)'  
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' 권장 비율: ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

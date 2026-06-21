@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello Vibe Coding World</title>
+    <!-- Tailwind CSS for rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 기본 설정 및 웹 폰트 */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #030712; /* 깊은 우주 느낌의 어두운 배경 */
+            color: #ffffff;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        /* 캔버스 배경 (파티클 애니메이션 용) */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            pointer-events: none; /* 클릭 방해 금지 */
+        }
+
+        /* 메인 콘텐츠를 배경 위로 띄움 */
+        .content-layer {
+            position: relative;
+            z-index: 10;
+            pointer-events: none; /* 카드 자체는 이벤트 무시, 내부 버튼만 활성화 */
+        }
+
+        /* 글래스모피즘(Glassmorphism) 카드 UI */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+        }
+
+        /* 텍스트 네온 글로우 효과 */
+        .text-gradient-glow {
+            background: linear-gradient(135deg, #a855f7, #ec4899, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(236, 72, 153, 0.3);
+        }
+
+        /* 타이핑 커서 깜빡임 효과 */
+        .typing-cursor::after {
+            content: '|';
+            display: inline-block;
+            animation: blink 0.8s step-start infinite;
+            color: #ec4899;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* 버튼 호버 액션 */
+        .action-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+
+    <!-- 배경 파티클 캔버스 -->
+    <canvas id="particle-canvas"></canvas>
+    
+    <!-- 폭죽 효과 캔버스 -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 메인 UI -->
+    <main class="content-layer w-full max-w-3xl p-6">
+        <div class="glass-panel rounded-3xl p-8 md:p-12 text-center transform transition-all duration-700 translate-y-8 opacity-0" id="main-card">
+            
+            <div class="inline-flex items-center justify-center p-3 bg-white/5 rounded-2xl mb-6 border border-white/10 shadow-inner">
+                <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                </svg>
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 text-gradient-glow">
+                Hello, Vibe Coding!
+            </h1>
+            
+            <div class="h-20 md:h-16 flex items-center justify-center">
+                <p id="typing-text" class="text-lg md:text-2xl text-gray-300 font-medium typing-cursor"></p>
+            </div>
+
+            <div class="mt-8">
+                <button id="start-btn" class="action-btn bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg">
+                    나의 첫 코딩 여정 시작하기 🚀
+                </button>
+            </div>
+            
+            <div class="mt-10 pt-6 border-t border-white/10 flex justify-center space-x-6 text-sm text-gray-400">
+                <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-green-400 mr-2 animate-pulse"></span> AI Ready</span>
+                <span>Day 1</span>
+                <span>Limitless Imagination</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. 진입 애니메이션 & 타이핑 효과 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 카드 페이드인 애니메이션
+            setTimeout(() => {
+                const card = document.getElementById('main-card');
+                card.classList.remove('translate-y-8', 'opacity-0');
+            }, 300);
+
+            // 타이핑 효과 텍스트
+            const phrases = [
+                "당신의 상상력이 코드가 되는 순간입니다.",
+                "더 이상 문법에 얽매이지 마세요.",
+                "오직 당신의 '바이브'로 창조하세요."
+            ];
+            const typingElement = document.getElementById('typing-text');
+            let phraseIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+
+            function typeWriter() {
+                const currentPhrase = phrases[phraseIndex];
+                
+                if (isDeleting) {
+                    typingElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    typingElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+
+                let typeSpeed = isDeleting ? 50 : 100;
+
+                if (!isDeleting && charIndex === currentPhrase.length) {
+                    typeSpeed = 2000; // 문장 완성 후 대기
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    phraseIndex = (phraseIndex + 1) % phrases.length;
+                    typeSpeed = 500; // 다음 문장 시작 전 대기
+                }
+
+                setTimeout(typeWriter, typeSpeed);
+            }
+
+            setTimeout(typeWriter, 1000); // 1초 후 타이핑 시작
+        });
+
+        // --- 2. 배경 인터랙티브 파티클 네트워크 ---
+        const bgCanvas = document.getElementById('particle-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+
+        bgCanvas.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+        bgCanvas.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * bgCanvas.width;
+                this.y = Math.random() * bgCanvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = `rgba(${150 + Math.random()*105}, ${100 + Math.random()*155}, 255, ${Math.random() * 0.5 + 0.2})`;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // 화면 경계 튕기기
+                if (this.x > bgCanvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > bgCanvas.height || this.y < 0) this.speedY *= -1;
+
+                // 마우스 인터랙션 (회피)
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        const forceDirectionX = dx / distance;
+                        const forceDirectionY = dy / distance;
+                        const force = (mouse.radius - distance) / mouse.radius;
+                        this.x -= forceDirectionX * force * 3;
+                        this.y -= forceDirectionY * force * 3;
+                    }
+                }
+            }
+            draw() {
+                bgCtx.beginPath();
+                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                bgCtx.fillStyle = this.color;
+                bgCtx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const numberOfParticles = (bgCanvas.width * bgCanvas.height) / 10000; // 화면 크기에 비례
+            for (let i = 0; i < numberOfParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = dx * dx + dy * dy;
+
+                    if (distance < 15000) {
+                        opacityValue = 1 - (distance / 15000);
+                        bgCtx.strokeStyle = `rgba(168, 85, 247, ${opacityValue * 0.2})`;
+                        bgCtx.lineWidth = 1;
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(particles[a].x, particles[a].y);
+                        bgCtx.lineTo(particles[b].x, particles[b].y);
+                        bgCtx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            connectParticles();
+            requestAnimationFrame(animateBg);
+        }
+
+        initParticles();
+        animateBg();
+
+        // --- 3. 버튼 클릭 축하 폭죽(Confetti) 효과 ---
+        const confCanvas = document.getElementById('confetti-canvas');
+        const confCtx = confCanvas.getContext('2d');
+        let confettis = [];
+
+        function resizeConfCanvas() {
+            confCanvas.width = window.innerWidth;
+            confCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfCanvas);
+        resizeConfCanvas();
+
+        const colors = ['#a855f7', '#ec4899', '#3b82f6', '#10b981', '#f59e0b'];
+
+        class Confetti {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 8 + 4;
+                this.speedX = Math.random() * 16 - 8;
+                this.speedY = Math.random() * -15 - 5;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.gravity = 0.5;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+                this.life = 100; // 수명
+            }
+            update() {
+                this.x += this.speedX;
+                this.speedY += this.gravity;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+                this.life -= 1;
+            }
+            draw() {
+                confCtx.save();
+                confCtx.translate(this.x, this.y);
+                confCtx.rotate(this.rotation * Math.PI / 180);
+                confCtx.fillStyle = this.color;
+                // 약간의 투명도 적용
+                confCtx.globalAlpha = Math.max(0, this.life / 100);
+                confCtx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                confCtx.restore();
+            }
+        }
+
+        function animateConfetti() {
+            confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+            for (let i = confettis.length - 1; i >= 0; i--) {
+                confettis[i].update();
+                confettis[i].draw();
+                if (confettis[i].life <= 0 || confettis[i].y > confCanvas.height) {
+                    confettis.splice(i, 1);
+                }
+            }
+            if(confettis.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        document.getElementById('start-btn').addEventListener('click', (e) => {
+            const rect = e.target.getBoundingClientRect();
+            // 버튼 중앙 좌표 계산
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            // 폭죽 100개 생성
+            for (let i = 0; i < 100; i++) {
+                confettis.push(new Confetti(x, y));
+            }
+            
+            animateConfetti();
+            
+            // 버튼 텍스트 일시적 변경
+            const btn = e.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "환영합니다! 🎉";
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        });
+
+    </script>
+</body>
+</html>
